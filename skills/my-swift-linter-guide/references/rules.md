@@ -22,6 +22,7 @@ default/effective arguments, enabled state, and path filters.
 | `meaningful-suite-description` | error | No | `severity` | `@Suite` descriptions that duplicate the type name or a trivial type-name prefix. |
 | `test-function-naming` | error | No | `severity`, `check_spaces`, `check_underscores`, `check_test_prefix` | Swift Testing `@Test` functions with backtick phrase names, underscores, or redundant `test` prefixes. |
 | `test-description-duplicates-name` | error | No | `severity` | `@Test` or `@Suite` descriptions that merely restate the function or type name and add no information. |
+| `test-display-name-literal` | error | No | `severity` | String concatenation and interpolation in the first unlabeled `@Test` or `@Suite` display-name argument. |
 | `missing-docs` | error | No | `min_access_level`, `severity`, `ignore_patterns` | Explicit declarations at or above the configured access level that lack doc comments. |
 | `collapsible-if` | error | No | `severity` | An `if`/`guard` whose body contains only a single else-less nested `if`. |
 | `hoist-repeated-instance` | error | No | `severity`, `minimum_occurrences`, `types`, `flag_unconfigured` | A configurable Foundation type constructed and configured identically as a local variable in two or more instance members of the same type. |
@@ -198,6 +199,23 @@ Fix by removing the redundant description or rewriting it to explain what the de
 ```yaml
 rules:
   test-description-duplicates-name:
+    args:
+      severity: error
+```
+
+### `test-display-name-literal`
+
+Flags string concatenation and interpolation in the first unlabeled display-name argument of
+`@Test` or `@Suite`, including `Testing.`-qualified attributes. Use one non-interpolated string
+literal, moving extra explanation to a comment. Trait expressions, parameterized-test
+arguments, unrelated macros, and expressions without an identifiable constructed string are
+not inspected. Raw and multiline literal names without interpolation are allowed.
+
+No automatic fix is provided.
+
+```yaml
+rules:
+  test-display-name-literal:
     args:
       severity: error
 ```

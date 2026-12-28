@@ -18,5 +18,6 @@ public let rules = RuleSet {
     meaningfulSuiteDescriptionRule
     testFunctionNamingRule
     testDescriptionDuplicatesNameRule
+    testDisplayNameLiteralRule
     missingDocsRule
 }

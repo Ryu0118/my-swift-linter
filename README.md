@@ -125,6 +125,7 @@ state, and path filters.
 | `meaningful-suite-description` | error | ✓ | Flags `@Suite` descriptions that are identical to the type name (or the name minus a `Tests`/`Test`/`Spec` suffix) — write a description that explains what the suite tests |
 | `test-function-naming` | error | ✓ | Flags `@Test` functions whose name is a backtick-quoted phrase, underscore-separated, or starts with `test` — use lowerCamelCase and move the description into `@Test("…")` |
 | `test-description-duplicates-name` | error | ✓ | Flags `@Test`/`@Suite` descriptions that merely restate the function/type name (the camelCase name spelled out with spaces) and add no information — remove the description or rewrite it as a meaningful explanation |
+| `test-display-name-literal` | error | ✓ | Flags concatenation or interpolation in the first unlabeled Swift Testing display name — use one non-interpolated string literal |
 | `collapsible-if` | error | ✓ | Flags an `if`/`guard` whose body contains only a single else-less nested `if` — merge the conditions with `,` |
 | `hoist-repeated-instance` | error | ✓ | Flags a configurable Foundation type (e.g. `JSONDecoder`) constructed and configured identically as a local variable in two or more instance members — hoist it to a stored property |
 
@@ -689,6 +690,43 @@ rules:
   test-description-duplicates-name:
     args:
       severity: warning   # default: error
+```
+
+### test-display-name-literal
+
+Swift Testing requires a compile-time string literal for the display name. This rule catches
+string concatenation and interpolation in the first unlabeled argument of `@Test` or `@Suite`
+(including `Testing.`-qualified attributes) before compilation.
+
+```swift
+// Error — string concatenation
+@Test("Accepts " + "empty input")
+func acceptsEmpty() {}
+
+// Error — string interpolation
+@Suite("Cases for \(target)")
+struct Cases {}
+
+// Valid — one literal; put extra explanation in a comment
+@Test("Accepts an empty response")
+func acceptsEmptyResponse() {}
+
+// Valid — the expression is in the parameterized arguments, not the display name
+@Test("Handles constructed input", arguments: ["a" + "b"])
+func handlesInput(_ value: String) {}
+```
+
+Literal raw and multiline strings are allowed when they contain no interpolation. Trait-only
+attributes, labeled arguments, unrelated macros, and arbitrary expressions whose types cannot
+be determined by syntax are outside this rule's scope. No Fix-It is provided.
+
+**Configuration**
+
+```yaml
+rules:
+  test-display-name-literal:
+    args:
+      severity: error
 ```
 
 ### missing-docs
