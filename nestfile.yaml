@@ -1,6 +1,6 @@
 nestPath: ./.nest
 targets:
-- reference: nicklockwood/SwiftFormat
+- reference: swiftformat/SwiftFormat
   version: 0.64.2
 - reference: realm/SwiftLint
   version: 0.65.1
